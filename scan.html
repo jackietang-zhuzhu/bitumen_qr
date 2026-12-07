@@ -54,6 +54,10 @@
             <span class="info-value" id="disp-container"></span>
         </div>
         <div class="info-row">
+            <span class="info-label">Quantity (Drums)</span>
+            <span class="info-value" id="disp-drums"></span>
+        </div>
+        <div class="info-row">
             <span class="info-label">Quantity</span>
             <span class="info-value" id="disp-qty"></span>
         </div>
@@ -105,7 +109,7 @@
 
         try {
             const { data, error } = await client.from(SOURCE)
-                .select('supplier, quantity_container, quantity_mt, arrival_date')
+                .select('supplier, quantity_container, quantity_drums, quantity_mt, arrival_date')
                 .eq('id', drumId)
                 .maybeSingle();
 
@@ -115,6 +119,7 @@
             // textContent (not innerHTML) so any text from the database is shown safely
             $('disp-supplier').textContent = data.supplier;
             $('disp-container').textContent = data.quantity_container != null ? data.quantity_container : '-';
+            $('disp-drums').textContent = data.quantity_drums != null ? data.quantity_drums : '-';
             $('disp-qty').textContent = fmtNum(data.quantity_mt) + ' MT';
             $('disp-arrival').textContent = fmtDate(data.arrival_date);
             $('disp-updated').textContent = 'Updated at ' + new Date().toLocaleTimeString();
