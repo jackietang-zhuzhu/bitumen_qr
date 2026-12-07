@@ -200,7 +200,10 @@
     // When this page is opened from your own computer (file:// or localhost), the
     // "Open link" button opens the local scan.html next to this file instead, for testing.
     const IS_LOCAL = location.protocol === 'file:' || ['localhost', '127.0.0.1'].includes(location.hostname);
-    const SCAN_PAGE = ONLINE_SCAN_PAGE;
+    // Online (GitHub Pages, Netlify, ...): the QR uses the scan.html that sits next to this page,
+    // so whatever site you deploy to, scanning opens that same site's newest scan.html.
+    // Only when opened from your computer does it fall back to the Netlify address.
+    const SCAN_PAGE = IS_LOCAL ? ONLINE_SCAN_PAGE : 'scan.html';
     const LOCAL_SCAN_PAGE = 'scan.html';
 
     const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
