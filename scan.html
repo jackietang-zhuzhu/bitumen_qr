@@ -90,7 +90,7 @@
                 .maybeSingle();
 
             if (error) throw error;
-            if (!data) return showStatus('Data not found or already used up.', true);
+            if (!data) return showStatus('Data not found.', true);
 
             // textContent (not innerHTML) so any text from the database is shown safely
             $('disp-supplier').textContent = data.supplier;
