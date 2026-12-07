@@ -49,9 +49,7 @@
         .cost-mt { color: #2ca02c; font-weight: bold; }
         .empty { text-align: center; color: #888; padding: 25px; }
         .date-edit-input { padding: 6px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; width: 135px; }
-        .deduct-input { width: 95px; padding: 6px; margin-right: 5px; border: 1px solid #ccc; border-radius: 4px; }
         .btn-qr { background: #1976d2; padding: 6px 10px; font-size: 12px; }
-        .btn-deduct { background: #ff9800; padding: 6px 12px; font-weight: bold; }
 
         @media (max-width: 950px) {
             table, thead, tbody, th, td, tr { display: block; }
@@ -150,7 +148,7 @@
 
     <div class="box">
         <div class="list-header">
-            <h2>2. Real-time Inventory &amp; Deductions</h2>
+            <h2>2. Purchase Records</h2>
             <input type="search" id="search" placeholder="Search supplier...">
         </div>
         <div class="summary" id="summary"></div>
@@ -165,7 +163,6 @@
                     <th>Payment Date</th>
                     <th>Port Arrival Date</th>
                     <th style="text-align:center;">QR Code</th>
-                    <th>Action</th>
                 </tr>
             </thead>
             <tbody id="drum-list"></tbody>
@@ -200,10 +197,7 @@
     // When this page is opened from your own computer (file:// or localhost), the
     // "Open link" button opens the local scan.html next to this file instead, for testing.
     const IS_LOCAL = location.protocol === 'file:' || ['localhost', '127.0.0.1'].includes(location.hostname);
-    // Online (GitHub Pages, Netlify, ...): the QR uses the scan.html that sits next to this page,
-    // so whatever site you deploy to, scanning opens that same site's newest scan.html.
-    // Only when opened from your computer does it fall back to the Netlify address.
-    const SCAN_PAGE = IS_LOCAL ? ONLINE_SCAN_PAGE : 'scan.html';
+    const SCAN_PAGE = ONLINE_SCAN_PAGE;
     const LOCAL_SCAN_PAGE = 'scan.html';
 
     const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -335,10 +329,10 @@
         const rows = drums.filter(d => (d.supplier || '').toLowerCase().includes(keyword));
         const tbody = $('drum-list');
 
-        $('summary').textContent = `${rows.length} record(s)`;
+        $('summary').textContent = `${rows.length} purchase record(s)`;
 
         if (rows.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="9" class="empty">No records found.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="8" class="empty">No records found.</td></tr>';
             return;
         }
 
@@ -356,10 +350,6 @@
                 <td data-label="QR Code" style="text-align:center;">
                     <button class="btn-qr" data-action="qr" data-id="${esc(d.id)}">View Code</button>
                 </td>
-                <td data-label="Action">
-                    <input type="number" class="deduct-input" id="deduct-${esc(d.id)}" placeholder="Deduct MT" step="0.01" min="0">
-                    <button class="btn-deduct" data-action="deduct" data-id="${esc(d.id)}">Deduct</button>
-                </td>
             </tr>
         `).join('');
     }
@@ -372,51 +362,6 @@
         if (error) return toast('Failed to update payment date: ' + error.message, 'error');
         if (!data || data.length === 0) return toast('Nothing was updated (no permission or record missing).', 'error');
         toast('Payment date updated.', 'success');
-    }
-
-    // ================= Deduct stock =================
-    async function deductStock(id) {
-        const input = $(`deduct-${id}`);
-        const used = parseFloat(input.value);
-        if (isNaN(used) || used <= 0) return toast('Please enter a valid amount to deduct.', 'error');
-
-        // Always read the CURRENT stock from the database (not the old value on screen),
-        // so two admins working at the same time won't overwrite each other.
-        const { data: row, error: readErr } = await client.from(TABLE)
-            .select('supplier, remaining_stock').eq('id', id).single();
-        if (readErr || !row) {
-            fetchAllDrums();
-            return toast('Record not found. List refreshed.', 'error');
-        }
-
-        const current = Number(row.remaining_stock);
-        const newStock = round2(current - used);
-        if (newStock < 0) {
-            return toast(`Cannot deduct ${num(used)} MT — more than the available stock.`, 'error');
-        }
-
-        if (newStock === 0) {
-            if (!confirm(`This will use up all remaining stock of "${row.supplier}" and DELETE the record. Continue?`)) return;
-            // Only delete if the stock is still what we just read
-            const { data, error } = await client.from(TABLE)
-                .delete().eq('id', id).eq('remaining_stock', current).select();
-            if (error) return toast('Delete failed: ' + error.message, 'error');
-            if (!data || data.length === 0) {
-                fetchAllDrums();
-                return toast('Stock was changed by someone else. List refreshed, please try again.', 'error');
-            }
-            toast('Stock fully used! Record removed.', 'success');
-        } else {
-            const { data, error } = await client.from(TABLE)
-                .update({ remaining_stock: newStock }).eq('id', id).eq('remaining_stock', current).select();
-            if (error) return toast('Update failed: ' + error.message, 'error');
-            if (!data || data.length === 0) {
-                fetchAllDrums();
-                return toast('Stock was changed by someone else. List refreshed, please try again.', 'error');
-            }
-            toast(`Deducted ${num(used)} MT.`, 'success');
-        }
-        fetchAllDrums();
     }
 
     // ================= QR code =================
@@ -488,7 +433,6 @@
             const el = e.target.closest('[data-action]');
             if (!el) return;
             if (el.dataset.action === 'qr') viewQRCode(el.dataset.id);
-            if (el.dataset.action === 'deduct') deductStock(el.dataset.id);
         });
         tbody.addEventListener('change', e => {
             const el = e.target.closest('[data-action="payment"]');
