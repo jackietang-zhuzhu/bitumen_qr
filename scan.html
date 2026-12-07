@@ -10,7 +10,9 @@
         * { box-sizing: border-box; }
         body { font-family: -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background: #f4f7fb; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: #1f2937; }
         .card { background: #fff; width: 100%; max-width: 420px; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(30,64,175,.08); overflow: hidden; }
-        .card-bar { background: var(--blue-700); color: #fff; padding: 12px 22px; font-weight: 600; font-size: 15px; }
+        .card-bar { background: var(--blue-700); color: #fff; padding: 10px 22px; font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 10px; }
+        .bar-badge { width: 32px; height: 32px; border-radius: 8px; background: #f5b82e; display: grid; place-items: center; flex: none; }
+        .bar-badge svg { width: 20px; height: 20px; display: block; fill: none; stroke: #1f2a37; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
         .card-top { padding: 20px 22px 16px; background: var(--blue-50); border-bottom: 1px solid var(--line); }
         .kicker { margin: 0 0 2px; font-size: 13px; color: var(--muted); }
         .card-top h1 { margin: 0; font-size: 30px; line-height: 1.15; color: var(--blue-900); word-break: break-word; }
@@ -28,8 +30,20 @@
 </head>
 <body>
 
+<!-- Drum icon (line drawing): drawn in code -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+        <symbol id="drum" viewBox="0 0 24 24">
+            <path d="M6 6v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V6"/>
+            <ellipse cx="12" cy="6" rx="6" ry="2"/>
+            <path d="M6 13h12"/>
+        </symbol>
+    </defs>
+</svg>
+
+
 <div class="card" id="info-card" style="display:none;">
-    <div class="card-bar">Bitumen drum details</div>
+    <div class="card-bar"><span class="bar-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#drum"/></svg></span>Bitumen drum details</div>
     <div class="card-top">
         <p class="kicker">Supplier</p>
         <h1 id="disp-supplier"></h1>
