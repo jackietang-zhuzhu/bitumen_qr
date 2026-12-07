@@ -25,8 +25,8 @@
         /* ---------- Login ---------- */
         #login-screen { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; background: linear-gradient(180deg, var(--blue-50), var(--bg)); }
         .login-card { background: var(--card); padding: 34px 30px 30px; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(30,64,175,.08); width: 100%; max-width: 360px; text-align: center; }
-        .login-logo { width: 48px; height: 48px; margin: 0 auto 14px; border-radius: 12px; background: var(--blue-600); display: grid; place-items: center; }
-        .login-logo svg { width: 26px; height: 26px; }
+        .login-logo { width: 72px; height: 72px; margin: 0 auto 14px; border-radius: 18px; background: #f5b82e; display: grid; place-items: center; }
+        .login-logo svg { width: 44px; height: 44px; display: block; }
         .login-card h2 { margin: 0 0 4px; font-size: 21px; }
         .login-card p { color: var(--muted); margin: 0 0 22px; }
         .login-card input { width: 100%; padding: 11px 12px; margin-bottom: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font: inherit; }
@@ -34,12 +34,14 @@
         .login-card button { width: 100%; margin-top: 4px; padding: 11px; background: var(--blue-600); color: #fff; font-weight: 600; font-size: 15px; }
         .login-card button:hover:not(:disabled) { background: var(--blue-700); }
 
+        .login-logo svg, .brand-badge svg { fill: none; stroke: #1f2a37; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
         /* ---------- Top bar ---------- */
         .topbar { background: var(--blue-700); color: #fff; }
         .topbar-inner { max-width: 1240px; margin: auto; padding: 0 28px; height: 58px; display: flex; justify-content: space-between; align-items: center; }
         .brand { display: flex; align-items: center; gap: 10px; }
-        .brand-badge { width: 32px; height: 32px; border-radius: 8px; background: rgba(255,255,255,.18); display: grid; place-items: center; }
-        .brand-badge svg { width: 18px; height: 18px; }
+        .brand-badge { width: 40px; height: 40px; border-radius: 10px; background: #f5b82e; display: grid; place-items: center; }
+        .brand-badge svg { width: 26px; height: 26px; display: block; }
         .brand-name { font-size: 17px; font-weight: 600; }
         .logout-btn { padding: 7px 14px; background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.35); font-size: 14px; }
         .logout-btn:hover { background: rgba(255,255,255,.22); }
@@ -145,10 +147,21 @@
 </head>
 <body>
 
+<!-- Drum icon (line drawing): drawn in code -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+        <symbol id="drum" viewBox="0 0 24 24">
+            <path d="M6 6v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V6"/>
+            <ellipse cx="12" cy="6" rx="6" ry="2"/>
+            <path d="M6 13h12"/>
+        </symbol>
+    </defs>
+</svg>
+
 <!-- Login -->
 <div id="login-screen">
     <div class="login-card">
-        <div class="login-logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3.5 4.2 6 7.2 6 10.5a6 6 0 0 1-12 0C6 10.2 8.5 7.2 12 3z"/></svg></div>
+        <div class="login-logo"><svg viewBox="0 0 24 24" role="img" aria-label="Bitumen drum"><use href="#drum"/></svg></div>
         <h2>Bitumen Inventory</h2>
         <p>Log in to manage purchase records.</p>
         <input type="email" id="login-email" placeholder="Email" autocomplete="username">
@@ -162,7 +175,7 @@
     <header class="topbar">
         <div class="topbar-inner">
             <div class="brand">
-                <span class="brand-badge"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3.5 4.2 6 7.2 6 10.5a6 6 0 0 1-12 0C6 10.2 8.5 7.2 12 3z"/></svg></span>
+                <span class="brand-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#drum"/></svg></span>
                 <span class="brand-name">Bitumen Inventory</span>
             </div>
             <button class="logout-btn" id="logout-btn">Log out</button>
