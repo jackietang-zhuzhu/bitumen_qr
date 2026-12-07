@@ -289,14 +289,14 @@
     const SUPABASE_KEY = 'sb_publishable_98O37WT0nSZVw2I9128JOg___CX38Dn';
     const TABLE = 'bitumen_drums';
     const LOGOUT_ON_LOAD = true;   // true = must login again every time the page is opened
-    // The QR code points to this page. Use the full public address so the QR works
-    // no matter where the admin page is opened from (even a file on your computer).
+    // Where the QR code sends the phone:
+    //  - Opened from a website (GitHub Pages, Netlify, ...): the scan.html in the SAME folder as this page,
+    //    so testing on GitHub opens the GitHub scan page, and after you move to Netlify it follows automatically.
+    //  - Opened from your own computer (file:// or localhost): a phone cannot reach your computer,
+    //    so the QR uses the online address below, and "Open link" opens the local scan.html for testing.
     const ONLINE_SCAN_PAGE = 'https://nbt-bitumen-qr.netlify.app/scan.html';
-    // The QR code ALWAYS points to the online address, so phones can scan it.
-    // When this page is opened from your own computer (file:// or localhost), the
-    // "Open link" button opens the local scan.html next to this file instead, for testing.
     const IS_LOCAL = location.protocol === 'file:' || ['localhost', '127.0.0.1'].includes(location.hostname);
-    const SCAN_PAGE = ONLINE_SCAN_PAGE;
+    const SCAN_PAGE = IS_LOCAL ? ONLINE_SCAN_PAGE : new URL('scan.html', location.href).href;
     const LOCAL_SCAN_PAGE = 'scan.html';
 
     const client = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
