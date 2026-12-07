@@ -207,6 +207,7 @@
                         <tr>
                             <th>Supplier</th>
                             <th class="num">Containers</th>
+                            <th class="num">Qty (Drums)</th>
                             <th class="num">Qty (MT)</th>
                             <th class="num">Total cost (RM)</th>
                             <th class="num">Cost/MT (RM)</th>
@@ -238,6 +239,10 @@
                 <div class="input-group">
                     <label for="new-quantity-container">Containers</label>
                     <input type="number" id="new-quantity-container" step="1" min="0">
+                </div>
+                <div class="input-group">
+                    <label for="new-quantity-drums">Quantity (Drums)</label>
+                    <input type="number" id="new-quantity-drums" step="1" min="0">
                 </div>
                 <div class="input-group">
                     <label for="new-quantity-mt">Quantity (MT)</label>
@@ -374,6 +379,8 @@
     async function addDrum() {
         const supplier = $('new-supplier').value.trim();
         const quantityContainer = parseInt($('new-quantity-container').value, 10);
+        const drumsRaw = $('new-quantity-drums').value;
+        const quantityDrums = drumsRaw === '' ? null : parseInt(drumsRaw, 10);
         const quantityMt = parseFloat($('new-quantity-mt').value);
         const totalCost = parseFloat($('new-price').value);
         const costPerMt = parseFloat($('new-cost-per-mt').value);
@@ -392,6 +399,7 @@
         const { error } = await client.from(TABLE).insert([{
             supplier,
             quantity_container: quantityContainer,
+            quantity_drums: quantityDrums,
             quantity_mt: quantityMt,
             remaining_stock: quantityMt,
             total_cost: totalCost,
@@ -404,7 +412,7 @@
         if (error) return toast('Failed to add: ' + error.message, 'error');
 
         toast(`Added! ${quantityContainer} container(s), ${num(quantityMt)} MT`, 'success');
-        ['new-supplier', 'new-quantity-container', 'new-quantity-mt', 'new-price', 'new-cost-per-mt', 'new-date', 'new-payment-date']
+        ['new-supplier', 'new-quantity-container', 'new-quantity-drums', 'new-quantity-mt', 'new-price', 'new-cost-per-mt', 'new-date', 'new-payment-date']
             .forEach(id => $(id).value = '');
         costManuallyEdited = false;
         closeForm();
@@ -443,7 +451,7 @@
         $('stat-cost').textContent = 'RM ' + num(drums.reduce((a, d) => a + (Number(d.total_cost) || 0), 0));
 
         if (rows.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="8" class="empty">No purchases yet. Select New purchase to add the first one.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="9" class="empty">No purchases yet. Select New purchase to add the first one.</td></tr>';
             return;
         }
 
@@ -451,6 +459,7 @@
             <tr>
                 <td data-label="Supplier">${esc(d.supplier)}</td>
                 <td class="num" data-label="Containers">${d.quantity_container != null ? esc(d.quantity_container) : '-'}</td>
+                <td class="num" data-label="Qty (Drums)">${d.quantity_drums != null ? esc(d.quantity_drums) : '-'}</td>
                 <td class="num" data-label="Qty (MT)">${num(d.quantity_mt)}</td>
                 <td class="num" data-label="Total cost (RM)">${d.total_cost != null ? 'RM ' + num(d.total_cost) : '-'}</td>
                 <td class="num" data-label="Cost/MT (RM)">${d.cost_per_mt != null ? 'RM ' + num(d.cost_per_mt) : '-'}</td>
